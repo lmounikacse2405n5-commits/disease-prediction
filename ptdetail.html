@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patient Details - Disease Prediction System</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: url('https://c8.alamy.com/comp/BT2E6C/doctor-holding-stethoscope-towards-patient-listening-to-heartbeat-BT2E6C.jpg') no-repeat center center/cover;
+    min-height: 100vh;
+    color: #333;
+    position: relative;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 40, 70, 0.75);
+    z-index: -1;
+}
+
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 50px;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+}
+
+nav h2 {
+    color: #2c3e50;
+    font-size: 24px;
+}
+
+nav .user-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.logout-btn {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.logout-btn:hover {
+    background: #c0392b;
+    transform: translateY(-2px);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 50px;
+    color: white;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.header h1 {
+    font-size: 42px;
+    margin-bottom: 15px;
+}
+
+.header p {
+    font-size: 18px;
+    opacity: 0.95;
+}
+
+.form-container {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    margin-bottom: 30px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.form-group {
+    position: relative;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #2c3e50;
+    font-size: 14px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #e1e8ed;
+    border-radius: 12px;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    background: #f8f9fa;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #667eea;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.symptoms-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.symptom-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.3s;
+    border: 2px solid transparent;
+}
+
+.symptom-checkbox:hover {
+    background: #e3f2fd;
+    border-color: #2196f3;
+}
+
+.symptom-checkbox input:checked + span {
+    color: #667eea;
+    font-weight: 600;
+}
+
+.symptom-checkbox input {
+    width: auto;
+    margin: 0;
+}
+
+.file-upload {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+}
+
+.file-upload input[type="file"] {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+.file-upload-label {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.3s;
+    border: 2px dashed rgba(255,255,255,0.3);
+}
+
+.file-upload-label:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+}
+
+.file-preview {
+    margin-top: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 10px;
+    display: none;
+}
+
+.file-preview img {
+    max-width: 100px;
+    max-height: 100px;
+    border-radius: 8px;
+    margin-right: 10px;
+    margin-bottom: 10px;
+}
+
+.predict-btn {
+    background: linear-gradient(135deg, #00d2ff, #00a8ff);
+    color: white;
+    border: none;
+    padding: 18px 50px;
+    font-size: 18px;
+    font-weight: 600;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    grid-column: 1 / -1;
+}
+
+.predict-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 35px rgba(0, 210, 255, 0.4);
+}
+
+.predict-btn:active {
+    transform: translateY(-1px);
+}
+
+.result-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    z-index: 1000;
+    backdrop-filter: blur(10px);
+}
+
+.modal-content {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    max-width: 600px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.close-modal {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 28px;
+    cursor: pointer;
+    color: #999;
+}
+
+.close-modal:hover {
+    color: #333;
+}
+
+.prediction-result {
+    margin: 20px 0;
+    padding: 25px;
+    border-radius: 15px;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.high-risk {
+    background: #ffebee;
+    color: #c62828;
+    border: 2px solid #f44336;
+}
+
+.medium-risk {
+    background: #fff3e0;
+    color: #f57c00;
+    border: 2px solid #ff9800;
+}
+
+.low-risk {
+    background: #e8f5e8;
+    color: #2e7d32;
+    border: 2px solid #4caf50;
+}
+
+.hospital-info {
+    margin-top: 20px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    text-align: left;
+}
+
+.hospital-list {
+    list-style: none;
+    margin-top: 15px;
+}
+
+.hospital-list li {
+    padding: 12px;
+    margin-bottom: 10px;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid #00d2ff;
+}
+
+@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    nav {
+        padding: 15px 20px;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .header h1 {
+        font-size: 32px;
+    }
+    
+    .form-container {
+        padding: 30px 20px;
+        margin: 20px;
+    }
+    
+    .file-preview img {
+        max-width: 80px;
+        max-height: 80px;
+        display: block;
+        margin: 0 auto 10px;
+    }
+}
+</style>
+</head>
+<body>
+<nav>
+    <h2>🏥 HealthCare AI</h2>
+    <div class="user-info">
+        <span>Welcome, <strong>John Doe</strong></span>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="header">
+        <h1>Patient Details</h1>
+        <p>Enter your information, symptoms & address for accurate prediction and nearby hospital info</p>
+    </div>
+
+    <form id="patientForm" class="form-container">
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="fullName" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Age *</label>
+                <input type="number" id="age" min="1" max="120" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Gender *</label>
+                <select id="gender" required>
+                    <option value="">Select Gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="phone">
+            </div>
+            
+            <!-- NEW ADDRESS FIELD -->
+            <div class="form-group full-width">
+                <label>Current Address * (for nearby hospital info)</label>
+                <input type="text" id="address" placeholder="House number, Street, City, State, ZIP Code" required>
+            </div>
+            
+            <div class="form-group full-width">
+                <label>Current Symptoms * (Select all that apply)</label>
+                <div class="symptoms-grid">
+                    <label class="symptom-checkbox">
+                        <input type="checkbox" name="symptoms" value="fever"> 
+                        <span>Fever</span>
+                    </label>
+                    <label class="symptom-checkbox">
+                        <input type="checkbox" name="symptoms" value="cough"> 
+                        <span>Cough</span>
+                    </label>
+                    <label class="symptom-checkbox">
+                        <input type="checkbox" name="symptoms" value="fatigue"> 
+                        <span>Fatigue</span>
+                    </label>
+                    <label class="symptom-checkbox">
+                        <input type="checkbox" name="symptoms" value="headache"> 
+                        <span>Headache</span>
+                    </label>
+                    <label class="symptom-checkbox">
+                        <input type="checkbox" name="symptoms" value="shortness_of_breath"> 
+                        <span>Shortness of Breath</span>
+                    </label>
+                    <label class="symptom-checkbox">
+                        <input type="checkbox" name="symptoms" value="chest_pain"> 
+                        <span>Chest Pain</span>
+                    </label>
+                    <label class="symptom-checkbox">
+                        <input type="checkbox" name="symptoms" value="nausea"> 
+                        <span>Nausea</span>
+                    </label>
+                    <label class="symptom-checkbox">
+                        <input type="checkbox" name="symptoms" value="diarrhea"> 
+                        <span>Diarrhea</span>
+                    </label>
+                    <label class="symptom-checkbox">
+                        <input type="checkbox" name="symptoms" value="sore_throat"> 
+                        <span>Sore Throat</span>
+                    </label>
+                    <label class="symptom-checkbox">
+                        <input type="checkbox" name="symptoms" value="loss_of_taste"> 
+                        <span>Loss of Taste/Smell</span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="form-group full-width">
+                <label>Additional Symptoms/Notes</label>
+                <textarea id="additionalNotes" placeholder="Describe any other symptoms or medical history..."></textarea>
+            </div>
+            
+            <div class="form-group full-width">
+                <label>Upload Medical Reports/Pictures</label>
+                <div class="file-upload">
+                    <input type="file" id="medicalFiles" accept="image/*,.pdf,.jpg,.jpeg,.png" multiple>
+                    <label for="medicalFiles" class="file-upload-label">
+                        📁 Click to upload reports, X-rays, or pictures
+                        <span id="fileCount">(No files selected)</span>
+                    </label>
+                </div>
+                <div id="filePreview" class="file-preview"></div>
+            </div>
+        </div>
+        
+        <button type="submit" class="predict-btn" onclick="predictDisease()">
+            🔮 Predict Disease & Find Nearby Hospitals
+        </button>
+    </form>
+</div>
+
+<!-- Result Modal -->
+<div id="resultModal" class="result-modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h2>🩺 Prediction Results</h2>
+        <div id="predictionResult" class="prediction-result">Processing...</div>
+        <p id="recommendations"></p>
+        
+        <div id="hospitalSection" class="hospital-info" style="display: none;">
+            <h3>🏥 Nearby Hospitals (based on your address)</h3>
+            <ul id="hospitalList" class="hospital-list"></ul>
+        </div>
+        
+        <button onclick="closeModal()" class="predict-btn" style="width: auto; padding: 12px 30px; margin-top: 20px;">
+            Close & Try Again
+        </button>
+    </div>
+</div>
+
+<script>
+let selectedFiles = [];
+
+document.getElementById('medicalFiles').addEventListener('change', function(e) {
+    selectedFiles = Array.from(e.target.files);
+    updateFilePreview();
+    document.getElementById('fileCount').textContent = `(${selectedFiles.length} file(s) selected)`;
+});
+
+function updateFilePreview() {
+    const preview = document.getElementById('filePreview');
+    preview.innerHTML = '';
+    
+    selectedFiles.slice(0, 4).forEach((file) => { // Show max 4 previews
+        if (file.type.startsWith('image/')) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.createElement('img');
+                img.src = e.target.result;
+                img.alt = file.name;
+                preview.appendChild(img);
+            };
+            reader.readAsDataURL(file);
+        } else {
+            const fileInfo = document.createElement('div');
+            fileInfo.innerHTML = `📄 ${file.name}`;
+            preview.appendChild(fileInfo);
+        }
+    });
+    preview.style.display = selectedFiles.length ? 'block' : 'none';
+}
+
+function getNearbyHospitals(address) {
+    // Simulated hospital data based on common cities (in real app, use Google Maps API)
+    const cityMatch = address.toLowerCase().match(/(mumbai|delhi|bangalore|chennai|kolkata|hyderabad|pune|ahmedabad)/);
+    const city = cityMatch ? cityMatch[1] : 'your area';
+    
+    const hospitals = {
+        mumbai: ['Lilavati Hospital (Bandra)', 'Kokilaben Hospital (Andheri)', 'Jaslok Hospital (Peddar Road)'],
+        delhi: ['AIIMS (Delhi)', 'Max Hospital (Saket)', 'Fortis Hospital (Shalimar Bagh)'],
+        bangalore: ['Narayana Health City', 'Manipal Hospital', 'Apollo Hospital (Bannerghatta)'],
+        chennai: ['Apollo Hospitals (Greams Road)', 'Fortis Malar Hospital', 'MIOT International'],
+        kolkata: ['Apollo Gleneagles', 'CMRI Hospital', 'Ruby General Hospital'],
+        hyderabad: ['Apollo Hospital (Jubilee Hills)', 'Yashoda Hospital (Secunderabad)', 'KIMS Hospital'],
+        pune: ['Ruby Hall Clinic', 'Jehangir Hospital', 'Sahyadri Hospital'],
+        ahmedabad: ['Apollo Hospital', 'Zydus Hospital', 'Sterling Hospital'],
+        default: ['Nearest Government Hospital', 'Private Clinic nearby', 'Apollo 24/7 Emergency']
+    };
+    
+    return hospitals[city] || hospitals.default;
+}
+
+function predictDisease() {
+    const formData = {
+        name: document.getElementById('fullName').value,
+        age: parseInt(document.getElementById('age').value),
+        address: document.getElementById('address').value,
+        symptoms: Array.from(document.querySelectorAll('input[name="symptoms"]:checked')).map(cb => cb.value),
+        additionalNotes: document.getElementById('additionalNotes').value,
+        files: selectedFiles.length
+    };
+
+    // Form validation
+    if (!formData.name || !formData.age || !formData.address || formData.symptoms.length === 0) {
+        alert('Please fill all required fields
